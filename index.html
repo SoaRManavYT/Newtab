@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Time + Link Navigator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- background waves layers (animated, decorative) -->
+  <div class="bg-waves" aria-hidden="true">
+    <svg class="wave wave1" viewBox="0 0 1440 320" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="g1" x1="0" x2="1">
+          <stop offset="0" stop-color="#fff9f0" stop-opacity="0.8"/>
+          <stop offset="1" stop-color="#fff3e0" stop-opacity="0.6"/>
+        </linearGradient>
+      </defs>
+      <path fill="url(#g1)" d="M0,160L48,170.7C96,181,192,203,288,197.3C384,192,480,160,576,138.7C672,117,768,107,864,122.7C960,139,1056,181,1152,197.3C1248,213,1344,203,1392,197.3L1440,192L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path>
+    </svg>
+
+    <svg class="wave wave2" viewBox="0 0 1440 320" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="g2" x1="0" x2="1">
+          <stop offset="0" stop-color="#fff7ed" stop-opacity="0.6"/>
+          <stop offset="1" stop-color="#fffaf0" stop-opacity="0.35"/>
+        </linearGradient>
+      </defs>
+      <path fill="url(#g2)" d="M0,96L40,96C80,96,160,96,240,122.7C320,149,400,203,480,213.3C560,224,640,192,720,170.7C800,149,880,139,960,122.7C1040,107,1120,85,1200,90.7C1280,96,1360,128,1400,144L1440,160L1440,320L1400,320C1360,320,1280,320,1200,320C1120,320,1040,320,960,320C880,320,800,320,720,320C640,320,560,320,480,320C400,320,320,320,240,320C160,320,80,320,40,320L0,320Z"></path>
+    </svg>
+
+    <svg class="wave wave3" viewBox="0 0 1440 320" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="g3" x1="0" x2="1">
+          <stop offset="0" stop-color="#fff6f0" stop-opacity="0.5"/>
+          <stop offset="1" stop-color="#fff8f3" stop-opacity="0.25"/>
+        </linearGradient>
+      </defs>
+      <path fill="url(#g3)" d="M0,224L60,208C120,192,240,160,360,138.7C480,117,600,107,720,117.3C840,128,960,160,1080,154.7C1200,149,1320,107,1380,85.3L1440,64L1440,320L1380,320C1320,320,1200,320,1080,320C960,320,840,320,720,320C600,320,480,320,360,320C240,320,120,320,60,320L0,320Z"></path>
+    </svg>
+  </div>
+
+  <div class="app">
+    <header class="header">
+      <div class="left">
+        <div id="time" class="time-display" aria-live="polite"></div>
+        <div id="date" class="date-display"></div>
+      </div>
+      <div class="controls">
+        <button id="theme-btn" class="icon-btn" title="Toggle theme">🌓</button>
+        <button id="widgets-btn" class="icon-btn" title="Widgets">🔧</button>
+        <button id="tools-btn" class="icon-btn" title="Tools">🧰</button>
+        <button id="settings-btn" class="icon-btn" title="Settings">⚙️</button>
+      </div>
+    </header>
+
+    <form id="link-form" class="link-form" aria-label="Navigate to link">
+      <input
+        id="link-input"
+        class="link-input"
+        type="text"
+        placeholder="Enter a link (e.g. example.com)"
+        autocomplete="off"
+      />
+      <button type="submit" class="go-button">Go</button>
+    </form>
+
+    <section class="widgets-area" id="widgets-area" aria-label="Custom widgets">
+      <!-- widgets are dynamically inserted here -->
+    </section>
+
+    <section class="shortcuts-section">
+      <div class="shortcuts-header">
+        <h3>Shortcuts</h3>
+        <div>
+          <button id="add-shortcut" class="small-btn">+ Add</button>
+        </div>
+      </div>
+      <ul id="shortcuts" class="shortcuts" aria-label="Shortcut links"></ul>
+      <p class="hint">Use number keys 1–9 to open shortcuts. Long-press a tile to edit.</p>
+    </section>
+  </div>
+
+  <!-- Widgets manager modal -->
+  <div id="widgets-modal" class="modal" aria-hidden="true">
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="widgets-title">
+      <h2 id="widgets-title">Widgets</h2>
+      <div class="widget-choices">
+        <button id="add-weather-widget" class="small-btn">Add Weather</button>
+        <button id="add-notes-widget" class="small-btn">Add Quick Note</button>
+        <button id="clear-widgets" class="small-btn destructive">Clear All Widgets</button>
+      </div>
+      <div class="modal-actions">
+        <button id="close-widgets" class="small-btn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings modal -->
+  <div id="modal" class="modal" aria-hidden="true">
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <h2 id="modal-title">Settings</h2>
+
+      <label class="setting">
+        Theme
+        <select id="theme-select">
+          <option value="auto">Auto</option>
+          <option value="dark">Dark</option>
+          <option value="light">Light</option>
+          <option value="solar">Solar</option>
+          <option value="midnight">Midnight</option>
+          <option value="green">Green</option>
+        </select>
+      </label>
+
+      <label class="setting">
+        Clock style
+        <select id="clock-style">
+          <option value="wide">Wide (HH:MM)</option>
+          <option value="compact">Compact (H:MM)</option>
+        </select>
+      </label>
+
+      <label class="setting">
+        Show seconds on clock
+        <input type="checkbox" id="show-seconds" />
+      </label>
+
+      <label class="setting">
+        Default location (for weather)
+        <input id="default-location" type="text" placeholder="City or lat,lon" />
+      </label>
+
+      <label class="setting">
+        Temperature unit
+        <select id="temp-unit">
+          <option value="F">Fahrenheit (°F)</option>
+          <option value="C">Celsius (°C)</option>
+        </select>
+      </label>
+
+      <label class="setting">
+        Widget columns
+        <select id="widget-columns">
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+        </select>
+      </label>
+
+      <div class="modal-actions">
+        <button id="close-modal" class="small-btn">Close</button>
+        <button id="reset-defaults" class="small-btn destructive">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tools / Chat modal -->
+  <div id="tools-modal" class="modal" aria-hidden="true">
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="tools-title">
+      <h2 id="tools-title">Tools</h2>
+      <div class="tool-list">
+        <button id="open-chat" class="small-btn">AI Chat</button>
+        <button id="open-qr" class="small-btn">QR Generator</button>
+        <button id="open-shortcut-import" class="small-btn">Import Shortcuts</button>
+        <button id="export-shortcuts" class="small-btn">Export Shortcuts</button>
+        <button id="open-imagegen" class="small-btn">AI Image Gen</button>
+        <button id="open-timer" class="small-btn">Timer</button>
+        <button id="export-widgets" class="small-btn">Export Widgets</button>
+        <button id="import-widgets" class="small-btn">Import Widgets</button>
+      </div>
+
+      <div class="modal-actions">
+        <button id="close-tools" class="small-btn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chat panel -->
+  <div id="chat-panel" class="chat-panel" aria-hidden="true">
+    <div class="chat-header">
+      <strong>AI Chat</strong>
+      <div class="chat-actions">
+        <button id="chat-clear" class="small-btn">Clear</button>
+        <button id="chat-close" class="small-btn">Close</button>
+      </div>
+    </div>
+    <div id="chat-log" class="chat-log" role="log" aria-live="polite"></div>
+    <form id="chat-form" class="chat-form">
+      <input id="chat-input" type="text" placeholder="Ask something..." autocomplete="off" />
+      <button type="submit" class="go-button">Send</button>
+    </form>
+  </div>
+
+  <!-- QR / Image panels -->
+  <div id="qr-panel" class="modal" aria-hidden="true">
+    <div class="modal-panel" role="dialog" aria-modal="true">
+      <h2>QR Generator</h2>
+      <label class="setting">URL<input id="qr-url" type="text" placeholder="https://example.com"/></label>
+      <div style="margin-top:12px;display:flex;gap:8px;">
+        <button id="gen-qr" class="small-btn">Generate</button>
+        <button id="close-qr" class="small-btn">Close</button>
+      </div>
+      <div id="qr-result" style="margin-top:12px;"></div>
+    </div>
+  </div>
+
+  <div id="image-panel" class="modal" aria-hidden="true">
+    <div class="modal-panel" role="dialog" aria-modal="true">
+      <h2>AI Image Generator</h2>
+      <label class="setting">Prompt<input id="img-prompt" type="text" placeholder="A serene pond at sunrise"/></label>
+      <label class="setting">Aspect
+        <select id="img-aspect">
+          <option value="1:1">1:1</option>
+          <option value="16:9">16:9</option>
+          <option value="9:16">9:16</option>
+        </select>
+      </label>
+      <div style="margin-top:12px;display:flex;gap:8px;">
+        <button id="gen-image" class="small-btn">Generate (10s)</button>
+        <button id="close-image" class="small-btn">Close</button>
+      </div>
+      <div id="image-result" style="margin-top:12px;"></div>
+    </div>
+  </div>
+
+  <!-- Timer panel -->
+  <div id="timer-panel" class="modal" aria-hidden="true">
+    <div class="modal-panel" role="dialog" aria-modal="true">
+      <h2>Timer</h2>
+      <label class="setting">Minutes<input id="timer-min" type="number" min="0" value="1"/></label>
+      <div style="margin-top:12px;display:flex;gap:8px;">
+        <button id="start-timer" class="small-btn">Start</button>
+        <button id="stop-timer" class="small-btn destructive">Stop</button>
+        <button id="close-timer" class="small-btn">Close</button>
+      </div>
+      <div id="timer-display" style="margin-top:12px;font-weight:700">00:00</div>
+    </div>
+  </div>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
+
